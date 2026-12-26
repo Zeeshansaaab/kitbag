@@ -54,26 +54,44 @@ enum WindowList {
     /// app via Accessibility. Only standard windows on the current Space are returned by AX.
     private static func offScreenWindows(excluding known: Set<CGWindowID>) -> [WindowInfo] {
         let ownPID = ProcessInfo.processInfo.processIdentifier
+        let debug = UserDefaults.standard.bool(forKey: "debugSwitcher")
+        var log: [String] = debug ? ["--- \(Date()) on-screen ids: \(known.sorted())"] : []
         var result: [WindowInfo] = []
         for app in NSWorkspace.shared.runningApplications
         where app.activationPolicy == .regular && app.processIdentifier != ownPID {
             let axApp = AXUIElementCreateApplication(app.processIdentifier)
-            AXUIElementSetMessagingTimeout(axApp, 0.15) // don't let a frozen app stall the switcher
-            guard let axWindows = attribute(axApp, kAXWindowsAttribute) as? [AXUIElement] else { continue }
+            AXUIElementSetMessagingTimeout(axApp, 0.25) // don't let a frozen app stall the switcher
+            var value: CFTypeRef?
+            let err = AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &value)
+            let axWindows = (value as? [AXUIElement]) ?? []
+            if debug { log.append("\(app.localizedName ?? "?") pid=\(app.processIdentifier) hidden=\(app.isHidden) axErr=\(err.rawValue) windows=\(axWindows.count)") }
 
             for axWindow in axWindows {
                 var wid: CGWindowID = 0
-                guard _AXUIElementGetWindow(axWindow, &wid) == .success, wid != 0, !known.contains(wid),
-                      (attribute(axWindow, kAXSubroleAttribute) as? String) == (kAXStandardWindowSubrole as String)
-                else { continue }
+                let widErr = _AXUIElementGetWindow(axWindow, &wid)
+                let subrole = attribute(axWindow, kAXSubroleAttribute) as? String
                 let minimized = (attribute(axWindow, kAXMinimizedAttribute) as? Bool) ?? false
+                let title = (attribute(axWindow, kAXTitleAttribute) as? String) ?? ""
+                if debug {
+                    log.append("    wid=\(wid) widErr=\(widErr.rawValue) subrole=\(subrole ?? "nil") minimized=\(minimized) onScreen=\(known.contains(wid)) title=\(title.prefix(40))")
+                }
+                guard widErr == .success, wid != 0, !known.contains(wid) else { continue }
+                // Accept standard windows; some apps report no subrole for minimized windows.
+                guard subrole == nil || subrole == (kAXStandardWindowSubrole as String) || subrole == (kAXDialogSubrole as String)
+                else { continue }
                 guard minimized || app.isHidden else { continue }
                 result.append(WindowInfo(id: wid, pid: app.processIdentifier,
                                          appName: app.localizedName ?? "App",
-                                         title: (attribute(axWindow, kAXTitleAttribute) as? String) ?? "",
+                                         title: title,
                                          icon: app.icon,
                                          state: minimized ? .minimized : .hidden))
             }
+        }
+        if debug {
+            log.append("=> off-screen windows added: \(result.map { "\($0.appName):\($0.id)" })")
+            let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Toolbox")
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try? (log.joined(separator: "\n") + "\n").write(to: dir.appendingPathComponent("switcher.log"), atomically: true, encoding: .utf8)
         }
         return result
     }
