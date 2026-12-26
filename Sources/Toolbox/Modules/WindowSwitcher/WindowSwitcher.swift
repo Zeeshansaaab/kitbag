@@ -258,6 +258,18 @@ private struct WindowCard: View {
                     Image(nsImage: icon).resizable().frame(width: 72, height: 72)
                 }
             }
+            .opacity(window.state == .normal ? 1 : 0.55)
+            .overlay(alignment: .topTrailing) {
+                if window.state != .normal {
+                    Label(window.state == .minimized ? "Minimized" : "Hidden",
+                          systemImage: window.state == .minimized ? "arrow.down.right.and.arrow.up.left" : "eye.slash")
+                        .font(.system(size: 10, weight: .semibold))
+                        .padding(.horizontal, 6).padding(.vertical, 3)
+                        .background(Capsule().fill(.black.opacity(0.6)))
+                        .foregroundStyle(.white)
+                        .padding(6)
+                }
+            }
             .frame(height: SwitcherLayout.thumbHeight)
 
             HStack(spacing: 6) {

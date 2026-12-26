@@ -8,6 +8,9 @@ struct WindowInfo: Identifiable, Hashable {
     let appName: String
     let title: String
     let icon: NSImage?
+    var state: State = .normal
+
+    enum State: Hashable { case normal, minimized, hidden }
 
     var displayTitle: String { title.isEmpty ? appName : title }
 }
@@ -26,7 +29,7 @@ enum WindowList {
         guard let raw = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else { return [] }
         let ownPID = ProcessInfo.processInfo.processIdentifier
 
-        return raw.compactMap { dict -> WindowInfo? in
+        let onScreen = raw.compactMap { dict -> WindowInfo? in
             guard (dict[kCGWindowLayer as String] as? Int) == 0,
                   let id = dict[kCGWindowNumber as String] as? CGWindowID,
                   let pid = dict[kCGWindowOwnerPID as String] as? pid_t, pid != ownPID,
@@ -44,6 +47,40 @@ enum WindowList {
                               title: dict[kCGWindowName as String] as? String ?? "", // needs Screen Recording
                               icon: app?.icon)
         }
+        return onScreen + offScreenWindows(excluding: Set(onScreen.map(\.id)))
+    }
+
+    /// Minimized windows and windows of hidden (⌘H) apps aren't in the on-screen list, so ask each
+    /// app via Accessibility. Only standard windows on the current Space are returned by AX.
+    private static func offScreenWindows(excluding known: Set<CGWindowID>) -> [WindowInfo] {
+        let ownPID = ProcessInfo.processInfo.processIdentifier
+        var result: [WindowInfo] = []
+        for app in NSWorkspace.shared.runningApplications
+        where app.activationPolicy == .regular && app.processIdentifier != ownPID {
+            let axApp = AXUIElementCreateApplication(app.processIdentifier)
+            AXUIElementSetMessagingTimeout(axApp, 0.15) // don't let a frozen app stall the switcher
+            guard let axWindows = attribute(axApp, kAXWindowsAttribute) as? [AXUIElement] else { continue }
+
+            for axWindow in axWindows {
+                var wid: CGWindowID = 0
+                guard _AXUIElementGetWindow(axWindow, &wid) == .success, wid != 0, !known.contains(wid),
+                      (attribute(axWindow, kAXSubroleAttribute) as? String) == (kAXStandardWindowSubrole as String)
+                else { continue }
+                let minimized = (attribute(axWindow, kAXMinimizedAttribute) as? Bool) ?? false
+                guard minimized || app.isHidden else { continue }
+                result.append(WindowInfo(id: wid, pid: app.processIdentifier,
+                                         appName: app.localizedName ?? "App",
+                                         title: (attribute(axWindow, kAXTitleAttribute) as? String) ?? "",
+                                         icon: app.icon,
+                                         state: minimized ? .minimized : .hidden))
+            }
+        }
+        return result
+    }
+
+    private static func attribute(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
+        var value: CFTypeRef?
+        return AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success ? value : nil
     }
 
     /// The key window of the frontmost app (needs Accessibility).
@@ -66,12 +103,16 @@ enum WindowList {
             for axWindow in axWindows {
                 var wid: CGWindowID = 0
                 if _AXUIElementGetWindow(axWindow, &wid) == .success, wid == window.id {
+                    if window.state == .minimized {
+                        AXUIElementSetAttributeValue(axWindow, kAXMinimizedAttribute as CFString, kCFBooleanFalse)
+                    }
                     AXUIElementSetAttributeValue(axWindow, kAXMainAttribute as CFString, kCFBooleanTrue)
                     AXUIElementPerformAction(axWindow, kAXRaiseAction as CFString)
                     break
                 }
             }
         }
+        if window.state == .hidden { NSRunningApplication(processIdentifier: window.pid)?.unhide() }
         // AXFrontmost works from a background app; NSRunningApplication.activate is a fallback.
         AXUIElementSetAttributeValue(axApp, kAXFrontmostAttribute as CFString, kCFBooleanTrue)
         NSRunningApplication(processIdentifier: window.pid)?.activate()
