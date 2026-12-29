@@ -17,6 +17,11 @@ final class SwitcherModel: ObservableObject {
     @Published var selected = 0
     @Published var columns = 1
     @Published var needsScreenPermission = false
+    /// Card under the mouse, highlighted only. It never changes `selected`, so hovering doesn't decide
+    /// what opens when ⌥ is released. Stays nil until the mouse has really moved since the panel opened.
+    @Published var hovered: Int?
+    var mouseLocationAtOpen: CGPoint = .zero
+    var mouseMovedSinceOpen = false
 
     func move(_ delta: Int) {
         guard !windows.isEmpty else { return }
@@ -129,6 +134,9 @@ final class WindowSwitcher {
         thumbnailCache = thumbnailCache.filter { liveIDs.contains($0.key) } // drop closed windows
         model.thumbnails = thumbnailCache
         model.selected = 0
+        model.hovered = nil
+        model.mouseLocationAtOpen = NSEvent.mouseLocation
+        model.mouseMovedSinceOpen = false
         model.move(step) // index 0 is the current window, so ⌥⇥ lands on the previously used one
 
         let size = panelSize(for: windows.count)
@@ -232,10 +240,24 @@ struct SwitcherView: View {
                                  count: model.columns),
                   spacing: SwitcherLayout.spacing) {
             ForEach(Array(model.windows.enumerated()), id: \.element.id) { index, window in
-                WindowCard(window: window, thumbnail: model.thumbnails[window.id], selected: index == model.selected)
+                WindowCard(window: window, thumbnail: model.thumbnails[window.id],
+                           selected: index == model.selected, hovered: index == model.hovered)
                     .contentShape(Rectangle())
+                    // Only a click picks with the mouse. Hover only highlights and must not change the
+                    // selection, or the window under a resting cursor gets chosen when ⌥ is released.
                     .onTapGesture { onPick(index) }
-                    .onHover { if $0 { model.selected = index } }
+                    .onContinuousHover { phase in
+                        switch phase {
+                        case .active:
+                            if !model.mouseMovedSinceOpen {
+                                guard NSEvent.mouseLocation != model.mouseLocationAtOpen else { return }
+                                model.mouseMovedSinceOpen = true
+                            }
+                            if model.hovered != index { model.hovered = index }
+                        case .ended:
+                            if model.hovered == index { model.hovered = nil }
+                        }
+                    }
             }
         }
     }
@@ -245,6 +267,7 @@ private struct WindowCard: View {
     let window: WindowInfo
     let thumbnail: NSImage?
     let selected: Bool
+    let hovered: Bool
 
     var body: some View {
         VStack(spacing: 8) {
@@ -283,8 +306,9 @@ private struct WindowCard: View {
         .frame(width: SwitcherLayout.cardWidth, height: SwitcherLayout.cardHeight)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(selected ? Color.accentColor.opacity(0.35) : .clear)
-                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(selected ? Color.accentColor : .clear, lineWidth: 2))
+                .fill(selected ? Color.accentColor.opacity(0.35) : hovered ? Color.primary.opacity(0.10) : .clear)
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(
+                    selected ? Color.accentColor : hovered ? Color.primary.opacity(0.35) : .clear, lineWidth: 2))
         )
         .help("\(window.appName) — \(window.displayTitle)")
     }
