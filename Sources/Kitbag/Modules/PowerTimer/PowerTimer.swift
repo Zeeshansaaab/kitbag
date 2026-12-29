@@ -69,6 +69,6 @@ final class PowerTimer {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: path)
         p.arguments = args
-        do { try p.run() } catch { NSLog("Toolbox: power action failed: \(error)") }
+        do { try p.run() } catch { NSLog("Kitbag: power action failed: \(error)") }
     }
 }

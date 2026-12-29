@@ -58,7 +58,7 @@ final class ScreenshotController {
         guard Permissions.screenRecording else {
             Permissions.requestScreenRecording()
             Permissions.openSettings(.screenRecording)
-            Toast.show("Enable Screen Recording for Toolbox, then relaunch it", symbol: "exclamationmark.triangle.fill", duration: 3)
+            Toast.show("Enable Screen Recording for Kitbag, then relaunch it", symbol: "exclamationmark.triangle.fill", duration: 3)
             return
         }
         starting = true

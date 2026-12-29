@@ -28,7 +28,7 @@ final class HotKeyCenter {
         let status = RegisterEventHotKey(UInt32(shortcut.keyCode), UInt32(shortcut.modifiers), hotKeyID,
                                          GetApplicationEventTarget(), 0, &ref)
         guard status == noErr, let ref else {
-            NSLog("Toolbox: hotkey \(shortcut.display) unavailable (status \(status))")
+            NSLog("Kitbag: hotkey \(shortcut.display) unavailable (status \(status))")
             return false
         }
         entries[id] = Entry(ref: ref, handler: handler)

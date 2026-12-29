@@ -65,7 +65,7 @@ enum ScreenCapture {
             try data.write(to: url, options: .atomic)
             return true
         } catch {
-            NSLog("Toolbox: save failed: \(error)")
+            NSLog("Kitbag: save failed: \(error)")
             return false
         }
     }

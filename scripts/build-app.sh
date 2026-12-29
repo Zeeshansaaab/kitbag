@@ -1,10 +1,10 @@
 #!/bin/bash
-# Build Toolbox.app into ./build. Usage: scripts/build-app.sh [--universal] [--install]
+# Build Kitbag.app into ./build. Usage: scripts/build-app.sh [--universal] [--install]
 #   --universal  build one binary for both Apple Silicon (arm64) and Intel (x86_64)
 #   --install    copy to /Applications and relaunch
 # Environment:
 #   VERSION        version to stamp into Info.plist (e.g. 1.2.0); default is the one in Resources/Info.plist
-#   SIGN_IDENTITY  code-signing identity. Default: a self-signed "Toolbox Dev" cert if one exists, else
+#   SIGN_IDENTITY  code-signing identity. Default: a self-signed "Kitbag Dev" cert if one exists, else
 #                  ad hoc ("-"). Use a stable identity so macOS keeps Accessibility/Screen Recording grants
 #                  across rebuilds; ad hoc makes macOS treat every rebuild as a new app.
 set -euo pipefail
@@ -20,7 +20,7 @@ for arg in "$@"; do
     esac
 done
 
-APP=build/Toolbox.app
+APP=build/Kitbag.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
@@ -30,12 +30,12 @@ if [[ "$UNIVERSAL" == 1 ]]; then
     for arch in arm64 x86_64; do
         triple="$arch-apple-macosx14.0"
         swift build -c release --triple "$triple"
-        BINS+=("$(swift build -c release --triple "$triple" --show-bin-path)/Toolbox")
+        BINS+=("$(swift build -c release --triple "$triple" --show-bin-path)/Kitbag")
     done
-    lipo -create "${BINS[@]}" -output "$APP/Contents/MacOS/Toolbox"
+    lipo -create "${BINS[@]}" -output "$APP/Contents/MacOS/Kitbag"
 else
     swift build -c release
-    cp "$(swift build -c release --show-bin-path)/Toolbox" "$APP/Contents/MacOS/Toolbox"
+    cp "$(swift build -c release --show-bin-path)/Kitbag" "$APP/Contents/MacOS/Kitbag"
 fi
 
 cp Resources/Info.plist "$APP/Contents/Info.plist"
@@ -44,7 +44,10 @@ if [[ -n "${VERSION:-}" ]]; then
 fi
 
 if [[ -z "${SIGN_IDENTITY:-}" ]]; then
-    security find-certificate -c "Toolbox Dev" >/dev/null 2>&1 && SIGN_IDENTITY="Toolbox Dev" || SIGN_IDENTITY="-"
+    SIGN_IDENTITY="-"
+    for cert in "Kitbag Dev" "Toolbox Dev"; do # "Toolbox Dev" is the cert name from before the rename
+        if security find-certificate -c "$cert" >/dev/null 2>&1; then SIGN_IDENTITY="$cert"; break; fi
+    done
 fi
 SIGN_ARGS=(--force --options runtime)
 [[ "$SIGN_IDENTITY" == Developer\ ID* ]] && SIGN_ARGS+=(--timestamp) # notarization needs a secure timestamp
@@ -55,13 +58,13 @@ if ! codesign "${SIGN_ARGS[@]}" --sign "$SIGN_IDENTITY" "$APP" 2>/dev/null; then
     codesign --force --options runtime --sign - "$APP"
 fi
 echo "Signed with: $SIGN_IDENTITY"
-echo "Architectures: $(lipo -archs "$APP/Contents/MacOS/Toolbox")"
+echo "Architectures: $(lipo -archs "$APP/Contents/MacOS/Kitbag")"
 echo "Built $APP"
 
 if [[ "$INSTALL" == 1 ]]; then
-    pkill -x Toolbox 2>/dev/null || true
-    rm -rf /Applications/Toolbox.app
+    pkill -x Kitbag 2>/dev/null || true
+    rm -rf /Applications/Kitbag.app
     cp -R "$APP" /Applications/
-    open /Applications/Toolbox.app
+    open /Applications/Kitbag.app
     echo "Installed to /Applications and launched"
 fi

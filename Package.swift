@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "Toolbox",
+    name: "Kitbag",
     platforms: [.macOS(.v14)],
     targets: [
         .executableTarget(
-            name: "Toolbox",
-            path: "Sources/Toolbox",
+            name: "Kitbag",
+            path: "Sources/Kitbag",
             linkerSettings: [
                 .linkedFramework("Carbon"),
                 .linkedFramework("ScreenCaptureKit"),

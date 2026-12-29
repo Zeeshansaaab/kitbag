@@ -1,4 +1,4 @@
-# Builds a universal Toolbox.app (Apple Silicon + Intel) and publishes it as a GitHub release.
+# Builds a universal Kitbag.app (Apple Silicon + Intel) and publishes it as a GitHub release.
 #
 #   Release:   git tag v1.0.0 && git push origin v1.0.0
 #   Test run:  Actions tab → Release → Run workflow (uploads the zip as a workflow artifact, no release)
@@ -43,9 +43,9 @@ jobs:
         run: |
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
             echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
-            echo "ZIP_NAME=Toolbox-${GITHUB_REF_NAME#v}-macOS-universal.zip" >> "$GITHUB_ENV"
+            echo "ZIP_NAME=Kitbag-${GITHUB_REF_NAME#v}-macOS-universal.zip" >> "$GITHUB_ENV"
           else
-            echo "ZIP_NAME=Toolbox-dev-${GITHUB_SHA::7}-macOS-universal.zip" >> "$GITHUB_ENV"
+            echo "ZIP_NAME=Kitbag-dev-${GITHUB_SHA::7}-macOS-universal.zip" >> "$GITHUB_ENV"
           fi
 
       - name: Import the Developer ID certificate
@@ -69,22 +69,22 @@ jobs:
         run: |
           [[ -n "${SIGN_IDENTITY:-}" ]] || export SIGN_IDENTITY="-"
           scripts/build-app.sh --universal
-          ARCHS="$(lipo -archs build/Toolbox.app/Contents/MacOS/Toolbox)"
+          ARCHS="$(lipo -archs build/Kitbag.app/Contents/MacOS/Kitbag)"
           [[ "$ARCHS" == *arm64* && "$ARCHS" == *x86_64* ]] || { echo "::error::expected arm64 + x86_64, got $ARCHS"; exit 1; }
-          codesign --verify --strict --verbose=2 build/Toolbox.app
+          codesign --verify --strict --verbose=2 build/Kitbag.app
 
       - name: Notarize
         if: env.SIGN_IDENTITY != '' && env.APPLE_ID != ''
         run: |
-          ditto -c -k --keepParent build/Toolbox.app "$RUNNER_TEMP/notarize.zip"
+          ditto -c -k --keepParent build/Kitbag.app "$RUNNER_TEMP/notarize.zip"
           xcrun notarytool submit "$RUNNER_TEMP/notarize.zip" \
             --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
-          xcrun stapler staple build/Toolbox.app
+          xcrun stapler staple build/Kitbag.app
 
       - name: Package
         run: |
           mkdir -p dist
-          ditto -c -k --keepParent build/Toolbox.app "dist/$ZIP_NAME"
+          ditto -c -k --keepParent build/Kitbag.app "dist/$ZIP_NAME"
           (cd dist && shasum -a 256 "$ZIP_NAME" > "$ZIP_NAME.sha256")
           cat "dist/$ZIP_NAME.sha256"
 
@@ -104,4 +104,4 @@ jobs:
             NOTES+=$'\n\n'"This build is not notarized. The first time you open it, macOS will block it. See [Opening the app the first time](https://github.com/${GITHUB_REPOSITORY}#opening-the-app-the-first-time)."
           fi
           gh release create "$GITHUB_REF_NAME" dist/* \
-            --title "Toolbox $VERSION" --notes "$NOTES" --generate-notes --verify-tag
+            --title "Kitbag $VERSION" --notes "$NOTES" --generate-notes --verify-tag

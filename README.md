@@ -1,6 +1,6 @@
-# Toolbox
+# Kitbag
 
-A small macOS menu bar app that puts several everyday utilities in one place: a window switcher, clipboard history, screenshots with annotation, screen recording, OCR and a power timer. Everything runs locally. Toolbox makes no network requests and collects no telemetry.
+A small macOS menu bar app that puts several everyday utilities in one place: a window switcher, clipboard history, screenshots with annotation, screen recording, OCR and a power timer. Everything runs locally. Kitbag makes no network requests and collects no telemetry.
 
 Requires macOS 14 (Sonoma) or later. Works on Apple Silicon and Intel Macs.
 
@@ -23,9 +23,9 @@ You can change or turn off every shortcut in **Settings**. You can also set the 
 
 ## Download
 
-Get the latest `Toolbox-<version>-macOS-universal.zip` from the **Releases** page. It's one universal app that runs natively on both Apple Silicon (M-series) and Intel Macs. Unzip it and drag **Toolbox.app** into **Applications**.
+Get the latest `Kitbag-<version>-macOS-universal.zip` from the **Releases** page. It's one universal app that runs natively on both Apple Silicon (M-series) and Intel Macs. Unzip it and drag **Kitbag.app** into **Applications**.
 
-Toolbox is macOS only. It's built on macOS frameworks (AppKit, ScreenCaptureKit, Accessibility), so there are no Windows or Linux versions.
+Kitbag is macOS only. It's built on macOS frameworks (AppKit, ScreenCaptureKit, Accessibility), so there are no Windows or Linux versions.
 
 ### Opening the app the first time
 
@@ -35,7 +35,7 @@ Release builds are not notarized by Apple unless the maintainer has set up a Dev
 - Or run this once in Terminal:
 
   ```sh
-  xattr -dr com.apple.quarantine /Applications/Toolbox.app
+  xattr -dr com.apple.quarantine /Applications/Kitbag.app
   ```
 
 ## Build and install from source
@@ -43,27 +43,27 @@ Release builds are not notarized by Apple unless the maintainer has set up a Dev
 You need the Xcode command line tools (`xcode-select --install`), or Xcode.
 
 ```sh
-git clone <this repo> Toolbox
-cd Toolbox
-scripts/build-app.sh              # builds build/Toolbox.app for this Mac's architecture
+git clone <this repo> Kitbag
+cd Kitbag
+scripts/build-app.sh              # builds build/Kitbag.app for this Mac's architecture
 scripts/build-app.sh --install    # also copies it to /Applications and launches it
 scripts/build-app.sh --universal  # one app for both Apple Silicon and Intel
 ```
 
-Toolbox shows up as an icon in the menu bar. It has no Dock icon.
+Kitbag shows up as an icon in the menu bar. It has no Dock icon.
 
 ### Keep permissions across rebuilds (optional)
 
-By default the app is signed ad hoc. macOS treats every ad-hoc build as a new app, so it forgets the permissions after each rebuild. To avoid this, create a self-signed code-signing certificate named **Toolbox Dev** once:
+By default the app is signed ad hoc. macOS treats every ad-hoc build as a new app, so it forgets the permissions after each rebuild. To avoid this, create a self-signed code-signing certificate named **Kitbag Dev** once:
 
 1. Open **Keychain Access** → **Certificate Assistant** → **Create a Certificate…**
-2. Name: `Toolbox Dev`, Identity Type: *Self-Signed Root*, Certificate Type: *Code Signing*.
+2. Name: `Kitbag Dev`, Identity Type: *Self-Signed Root*, Certificate Type: *Code Signing*.
 
 `build-app.sh` finds the certificate and uses it automatically. You can also choose another identity with `SIGN_IDENTITY="…" scripts/build-app.sh`.
 
 ## Permissions
 
-Toolbox asks for these the first time a feature needs them. You can also open them from the **Permissions** menu in the menu bar.
+Kitbag asks for these the first time a feature needs them. You can also open them from the **Permissions** menu in the menu bar.
 
 | Permission | Needed for |
 |---|---|
@@ -71,13 +71,13 @@ Toolbox asks for these the first time a feature needs them. You can also open th
 | Screen Recording | Window thumbnails, screenshots, recording and OCR |
 | Automation (System Events) | Only for the power timer's shut down and restart |
 
-After you grant Screen Recording, quit and relaunch Toolbox.
+After you grant Screen Recording, quit and relaunch Kitbag.
 
 ## Privacy
 
-- Clipboard history is stored as **plain text** in `~/Library/Application Support/Toolbox/clipboard.json`. Delete this file to clear it.
+- Clipboard history is stored as **plain text** in `~/Library/Application Support/Kitbag/clipboard.json`. Delete this file to clear it.
 - Items that password managers mark as secret (the [nspasteboard.org](http://nspasteboard.org) concealed and transient types) are never saved.
-- Toolbox only keeps text in clipboard history. It doesn't keep images or files.
+- Kitbag only keeps text in clipboard history. It doesn't keep images or files.
 
 ## Making a release
 
@@ -95,7 +95,7 @@ The workflow builds the universal app, stamps the version from the tag into it, 
 ## Project layout
 
 ```
-Sources/Toolbox/
+Sources/Kitbag/
   App/        app entry point and menu bar
   Core/       shortcuts, settings, permissions, shared UI
   Modules/    WindowSwitcher, Clipboard, Screenshot, PowerTimer

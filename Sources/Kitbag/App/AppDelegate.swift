@@ -14,7 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        statusItem.button?.image = NSImage(systemSymbolName: "square.grid.2x2", accessibilityDescription: "Toolbox")
+        statusItem.button?.image = NSImage(systemSymbolName: "square.grid.2x2", accessibilityDescription: "Kitbag")
         statusItem.button?.imagePosition = .imageLeading
 
         let menu = NSMenu()
@@ -87,7 +87,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(login)
 
         menu.addItem(.separator())
-        menu.addItem(item("Quit Toolbox", key: "q", action: #selector(quit)))
+        menu.addItem(item("Quit Kitbag", key: "q", action: #selector(quit)))
     }
 
     private func hint(_ action: HotKeyAction) -> String? { settings.shortcut(for: action)?.display }
@@ -155,7 +155,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if SMAppService.mainApp.status == .enabled { try SMAppService.mainApp.unregister() }
             else { try SMAppService.mainApp.register() }
         } catch {
-            NSLog("Toolbox: launch-at-login failed: \(error)")
+            NSLog("Kitbag: launch-at-login failed: \(error)")
         }
     }
     @objc private func quit() { NSApp.terminate(nil) }

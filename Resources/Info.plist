@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>dev.local.toolbox</string>
+    <string>dev.local.kitbag</string>
     <key>CFBundleName</key>
-    <string>Toolbox</string>
+    <string>Kitbag</string>
     <key>CFBundleDisplayName</key>
-    <string>Toolbox</string>
+    <string>Kitbag</string>
     <key>CFBundleExecutable</key>
-    <string>Toolbox</string>
+    <string>Kitbag</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -23,6 +23,6 @@
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSAppleEventsUsageDescription</key>
-    <string>Toolbox asks System Events to shut down or restart your Mac when a power timer you set runs out.</string>
+    <string>Kitbag asks System Events to shut down or restart your Mac when a power timer you set runs out.</string>
 </dict>
 </plist>

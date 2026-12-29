@@ -89,7 +89,7 @@ enum WindowList {
         }
         if debug {
             log.append("=> off-screen windows added: \(result.map { "\($0.appName):\($0.id)" })")
-            let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Toolbox")
+            let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Kitbag")
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             try? (log.joined(separator: "\n") + "\n").write(to: dir.appendingPathComponent("switcher.log"), atomically: true, encoding: .utf8)
         }
@@ -144,7 +144,7 @@ enum WindowList {
         do {
             content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
         } catch {
-            NSLog("Toolbox: no thumbnails (\(error.localizedDescription)) — grant Screen Recording")
+            NSLog("Kitbag: no thumbnails (\(error.localizedDescription)) — grant Screen Recording")
             return
         }
 

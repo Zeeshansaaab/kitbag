@@ -25,7 +25,7 @@ final class ClipboardStore: ObservableObject {
 
     private let fileURL: URL = {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Toolbox", isDirectory: true)
+            .appendingPathComponent("Kitbag", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("clipboard.json")
     }()

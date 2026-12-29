@@ -103,7 +103,7 @@ final class WindowSwitcher {
 
     private func refreshThumbnails(for windows: [WindowInfo]) {
         guard Permissions.screenRecording else {
-            NSLog("Toolbox: Screen Recording not granted — showing app icons instead of previews")
+            NSLog("Kitbag: Screen Recording not granted — showing app icons instead of previews")
             return
         }
         thumbnailTask?.cancel()
@@ -220,7 +220,7 @@ struct SwitcherView: View {
                     Permissions.requestScreenRecording()
                     Permissions.openSettings(.screenRecording)
                 } label: {
-                    Label("Window previews need Screen Recording — click to enable, then relaunch Toolbox",
+                    Label("Window previews need Screen Recording — click to enable, then relaunch Kitbag",
                           systemImage: "exclamationmark.triangle.fill")
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(.orange)
