@@ -14,7 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        statusItem.button?.image = NSImage(systemSymbolName: "square.grid.2x2", accessibilityDescription: "Kitbag")
+        statusItem.button?.image = NSImage(systemSymbolName: "bag", accessibilityDescription: "Kitbag")
         statusItem.button?.imagePosition = .imageLeading
 
         let menu = NSMenu()
