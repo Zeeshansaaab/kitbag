@@ -21,15 +21,33 @@ You can change or turn off every shortcut in **Settings**. You can also set the 
 
 > Some default shortcuts (`⌘ ⇧ 1`, `⌘ ⇧ 2`, `⌘ ⇧ 8`, `⌘ ⇧ 9`) may clash with shortcuts in other apps. Change them in Settings if they do.
 
-## Build and install
+## Download
+
+Get the latest `Toolbox-<version>-macOS-universal.zip` from the **Releases** page. It's one universal app that runs natively on both Apple Silicon (M-series) and Intel Macs. Unzip it and drag **Toolbox.app** into **Applications**.
+
+Toolbox is macOS only. It's built on macOS frameworks (AppKit, ScreenCaptureKit, Accessibility), so there are no Windows or Linux versions.
+
+### Opening the app the first time
+
+Release builds are not notarized by Apple unless the maintainer has set up a Developer ID certificate, so macOS blocks the first launch ("Apple could not verify…" or "…is damaged"). To open it anyway, do one of these:
+
+- Try to open it once, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+- Or run this once in Terminal:
+
+  ```sh
+  xattr -dr com.apple.quarantine /Applications/Toolbox.app
+  ```
+
+## Build and install from source
 
 You need the Xcode command line tools (`xcode-select --install`), or Xcode.
 
 ```sh
 git clone <this repo> Toolbox
 cd Toolbox
-scripts/build-app.sh            # builds build/Toolbox.app
-scripts/build-app.sh --install  # also copies it to /Applications and launches it
+scripts/build-app.sh              # builds build/Toolbox.app for this Mac's architecture
+scripts/build-app.sh --install    # also copies it to /Applications and launches it
+scripts/build-app.sh --universal  # one app for both Apple Silicon and Intel
 ```
 
 Toolbox shows up as an icon in the menu bar. It has no Dock icon.
@@ -61,6 +79,19 @@ After you grant Screen Recording, quit and relaunch Toolbox.
 - Items that password managers mark as secret (the [nspasteboard.org](http://nspasteboard.org) concealed and transient types) are never saved.
 - Toolbox only keeps text in clipboard history. It doesn't keep images or files.
 
+## Making a release
+
+Releases are built by GitHub Actions (`.github/workflows/release.yml`). Push a version tag:
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The workflow builds the universal app, stamps the version from the tag into it, and publishes a GitHub release with the zip and its SHA-256 checksum. To test a build without releasing, open **Actions → Release → Run workflow**. The zip is then attached to the workflow run.
+
+**Optional, signing and notarization:** with a paid Apple Developer account, add the secrets `MACOS_CERTIFICATE`, `MACOS_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_TEAM_ID` and `APPLE_APP_PASSWORD` to the repository. The workflow then signs the app with your Developer ID and notarizes it, so it opens with no Gatekeeper warning. The top of the workflow file explains each secret.
+
 ## Project layout
 
 ```
@@ -71,6 +102,7 @@ Sources/Toolbox/
   Settings/   settings window
 Resources/Info.plist
 scripts/build-app.sh
+.github/workflows/release.yml
 ```
 
 ## License
