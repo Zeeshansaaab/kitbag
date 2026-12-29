@@ -53,7 +53,7 @@ Release builds are not notarized by Apple unless the maintainer has set up a Dev
 You need the Xcode command line tools (`xcode-select --install`), or Xcode.
 
 ```sh
-git clone <this repo> Kitbag
+git clone https://github.com/Zeeshansaaab/kitbag Kitbag
 cd Kitbag
 scripts/build-app.sh              # builds build/Kitbag.app for this Mac's architecture
 scripts/build-app.sh --install    # also copies it to /Applications and launches it
