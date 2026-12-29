@@ -33,7 +33,11 @@ You can change or turn off every shortcut in **Settings**. You can also set the 
 
 ## Download
 
-Get the latest `Kitbag-<version>-macOS-universal.zip` from the **Releases** page. It's one universal app that runs natively on both Apple Silicon (M-series) and Intel Macs. Unzip it and drag **Kitbag.app** into **Applications**.
+Get the latest `Kitbag-<version>-macOS-universal.zip` from the **Releases** page. It's one universal app that runs natively on both Apple Silicon (M-series) and Intel Macs.
+
+1. Unzip it.
+2. **Drag Kitbag.app into Applications before you open it.** If you open it straight from Downloads, macOS runs a temporary copy that can't be given Screen Recording or Accessibility permission. Kitbag will offer to move itself if this happens.
+3. Open it from Applications.
 
 Kitbag is macOS only. It's built on macOS frameworks (AppKit, ScreenCaptureKit, Accessibility), so there are no Windows or Linux versions.
 
@@ -82,6 +86,22 @@ Kitbag asks for these the first time a feature needs them. You can also open the
 | Automation (System Events) | Only for the power timer's shut down and restart |
 
 After you grant Screen Recording, quit and relaunch Kitbag.
+
+### Updating
+
+To update, quit Kitbag and replace `/Applications/Kitbag.app` with the new version. Release builds aren't signed with an Apple Developer ID, so macOS may treat each new version as a different app and ask for Screen Recording and Accessibility again. If a feature stops working after an update, open **System Settings → Privacy & Security**, select Kitbag in the list, remove it with **−**, then turn it on again.
+
+### Troubleshooting
+
+**Kitbag isn't listed under Screen & System Audio Recording or Accessibility, or "+" won't add it.**
+Kitbag was probably opened from Downloads, so macOS is running a temporary copy. Quit Kitbag, drag Kitbag.app into Applications, and open it from there. If that doesn't help, reset its permissions in Terminal and open it again:
+
+```sh
+tccutil reset ScreenCapture dev.local.kitbag
+tccutil reset Accessibility dev.local.kitbag
+```
+
+**The switcher shows app icons instead of window previews.** Screen Recording isn't on yet, or Kitbag hasn't been relaunched since you turned it on.
 
 ## Privacy
 

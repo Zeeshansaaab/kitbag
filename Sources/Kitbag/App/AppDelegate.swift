@@ -13,6 +13,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var settingsWindow = SettingsWindowController(bindings: bindings)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Before anything asks for permissions: they can't stick to a copy running from Downloads.
+        if AppLocation.moveToApplicationsIfNeeded() { return }
+
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusItem.button?.image = NSImage(systemSymbolName: "bag", accessibilityDescription: "Kitbag")
         statusItem.button?.imagePosition = .imageLeading
