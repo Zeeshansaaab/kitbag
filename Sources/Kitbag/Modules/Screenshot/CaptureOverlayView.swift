@@ -432,23 +432,26 @@ final class CaptureOverlayView: NSView {
         commitText()
         guard let sel = selection?.intersection(bounds), sel.width >= 1, sel.height >= 1 else { return nil }
         let pw = Int((sel.width * scale).rounded()), ph = Int((sel.height * scale).rounded())
-        guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: pw, pixelsHigh: ph, bitsPerSample: 8,
-                                         samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
-                                         bytesPerRow: 0, bitsPerPixel: 0),
-              let ctx = NSGraphicsContext(bitmapImageRep: rep) else { return nil }
-        rep.size = sel.size
+        // Draw into an explicit pixel-sized CGContext and map view points → pixels ourselves.
+        // (NSGraphicsContext(bitmapImageRep:) works in pixel units, so without the scale the
+        // export on Retina covered ~2× the selected area.)
+        let colorSpace = baseCG.colorSpace ?? CGColorSpace(name: CGColorSpace.sRGB)!
+        guard let cg = CGContext(data: nil, width: pw, height: ph, bitsPerComponent: 8, bytesPerRow: 0,
+                                 space: colorSpace, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return nil }
+        cg.interpolationQuality = .high
+        cg.scaleBy(x: CGFloat(pw) / sel.width, y: CGFloat(ph) / sel.height)
+        cg.translateBy(x: -sel.minX, y: -sel.minY)
 
         NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = ctx
-        ctx.imageInterpolation = .high
-        let t = NSAffineTransform()
-        t.translateX(by: -sel.minX, yBy: -sel.minY)
-        t.concat()
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: cg, flipped: false)
         baseImage.draw(in: bounds)
         drawAnnotations(includeCurrent: false)
-        ctx.flushGraphics()
         NSGraphicsContext.restoreGraphicsState()
 
+        guard let out = cg.makeImage() else { return nil }
+        let rep = NSBitmapImageRep(cgImage: out)
+        rep.size = sel.size
         let image = NSImage(size: sel.size)
         image.addRepresentation(rep)
         return image
